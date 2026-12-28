@@ -13,25 +13,99 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // =============================================================
-// TODO: Implement this function to create a comment
-// This function should:
-// 1. Read the review ID and comment text from the form
+// Create a comment (supports both top-level comments & replies)
+// 1. Read the review ID, comment text, and optional parent comment ID
 // 2. Send a POST request to /api/comment/create
 // 3. Display a success or error message
 // =============================================================
-function createComment(reviewId) {
-  // TODO: Students to implement this function
+async function createComment(reviewId, parentCommentId = null) {
+  const token = localStorage.getItem("token");
+
+  const inputEl = parentCommentId
+    ? document.getElementById(`replyText-${parentCommentId}`)
+    : document.getElementById(`commentText-${reviewId}`);
+
+  const commentText = inputEl ? inputEl.value.trim() : "";
+
+  if (!commentText) {
+    showError("Please enter a comment before submitting.");
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/comment/create", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        reviewId: parseInt(reviewId, 10),
+        commentText,
+        parentCommentId: parentCommentId ? parseInt(parentCommentId, 10) : null,
+      }),
+    });
+
+    const data = await res.json();
+
+    if (res.ok && data.success) {
+      if (inputEl) inputEl.value = "";
+      showSuccess(data.message || "Comment posted successfully!");
+      if (typeof loadProductDetails === "function") {
+        loadProductDetails();
+      } else {
+        loadProducts();
+      }
+    } else {
+      showError(data.message || data.error || "Failed to post comment.");
+    }
+  } catch (err) {
+    showError("Failed to post comment. Please try again.");
+  }
 }
 
 // =============================================================
-// TODO: Implement this function to delete a comment
-// This function should:
-// 1. Read the comment ID from the form
+// Delete a comment
+// 1. Read the comment ID
 // 2. Send a DELETE request to /api/comment/delete
 // 3. Display a success or error message
 // =============================================================
-function deleteComment(commentId) {
-  // TODO: Students to implement this function
+async function deleteComment(commentId) {
+  const token = localStorage.getItem("token");
+
+  const idToDelete =
+    commentId || document.getElementById("deleteCommentId")?.value;
+
+  if (!idToDelete) {
+    showError("Comment ID is required.");
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/comment/delete/${idToDelete}`, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ commentId: parseInt(idToDelete, 10) }),
+    });
+
+    const data = await res.json();
+
+    if (res.ok && data.success) {
+      showSuccess(data.message || "Comment deleted successfully!");
+      if (typeof loadProductDetails === "function") {
+        loadProductDetails();
+      } else {
+        loadProducts();
+      }
+    } else {
+      showError(data.message || data.error || "Failed to delete comment.");
+    }
+  } catch (err) {
+    showError("Failed to delete comment. Please try again.");
+  }
 }
 
 async function loadProducts() {
@@ -126,6 +200,14 @@ function logout() {
 
 function showError(msg) {
   const el = document.getElementById("message");
+  if (!el) return;
   el.textContent = msg;
   el.className = "message error";
+}
+
+function showSuccess(msg) {
+  const el = document.getElementById("message");
+  if (!el) return;
+  el.textContent = msg;
+  el.className = "message success";
 }
