@@ -1,4 +1,4 @@
-const { query } = require('../database');
+const { query } = require('../config/database');
 
 module.exports.createComment = function createComment(reviewId, memberId, commentText, parentCommentId = null) {
     const sql = 'CALL create_comment($1, $2, $3, $4)';

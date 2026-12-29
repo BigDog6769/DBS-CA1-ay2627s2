@@ -1,12 +1,13 @@
 const express = require('express');
 const router = express.Router();
-const reviewsController = require('../controllers/reviewsController');
-const jwtMiddleware = require('../middleware/jwtMiddleware'); // verify filename in your middleware/ folder
+const commentsController = require('../controllers/commentsController');
+const jwtMiddleware = require('../middleware/auth'); 
 
-// All review management endpoints require a logged-in member
-router.post('/', jwtMiddleware.verifyToken, reviewsController.createReview);
-router.get('/', jwtMiddleware.verifyToken, reviewsController.getReviews);
-router.put('/:reviewId', jwtMiddleware.verifyToken, reviewsController.updateReview);
-router.delete('/:reviewId', jwtMiddleware.verifyToken, reviewsController.deleteReview);
+// Viewing comments on a review is public (shown on /product/retrieve/)
+router.get('/:reviewId', commentsController.getComments);
+
+// Creating and deleting comments require authentication
+router.post('/', jwtMiddleware.verifyToken, commentsController.createComment);
+router.delete('/:commentId', jwtMiddleware.verifyToken, commentsController.deleteComment);
 
 module.exports = router;

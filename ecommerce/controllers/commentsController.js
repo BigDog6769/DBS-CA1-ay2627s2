@@ -1,4 +1,4 @@
-const commentsModel = require('../models/comments');
+const commentsModel = require('../models/commentsModel');
 
 function handleDbError(res, error) {
     console.error(error);

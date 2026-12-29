@@ -1,4 +1,4 @@
-const { query } = require('../database');
+const { query } = require('../config/database');
 
 module.exports.createReview = function createReview(memberId, productId, rating, reviewText) {
     const sql = 'CALL create_review($1, $2, $3, $4)';
@@ -18,4 +18,22 @@ module.exports.updateReview = function updateReview(reviewId, memberId, rating, 
 module.exports.deleteReview = function deleteReview(reviewId, memberId) {
     const sql = 'CALL delete_review($1, $2)';
     return query(sql, [reviewId, memberId]);
+};
+
+module.exports.getReviewsByProduct = function getReviewsByProduct(productId) {
+  const sql = `
+    SELECT
+      r.id AS review_id,
+      r.product_id,
+      r.member_id,
+      m.username,
+      r.rating,
+      r.review_text,
+      r.last_updated
+    FROM public.review r
+    JOIN public.member m ON m.id = r.member_id
+    WHERE r.product_id = $1
+    ORDER BY r.last_updated DESC;
+  `;
+  return query(sql, [productId]).then((result) => result.rows);
 };

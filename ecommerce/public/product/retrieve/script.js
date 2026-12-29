@@ -160,7 +160,7 @@ function renderProducts(products) {
             <span class="product-stock ${stockClass}">${stockLabel}</span>
           </div>
           <button class="btn-review" onclick="goToReview(${p.id}, '${encodeURIComponent(p.name)}')">
-            ✍️ Write a Review
+            ✍️ Reviews
           </button>
         </div>
       </div>`;
@@ -188,9 +188,11 @@ function filterProducts() {
 }
 
 function goToReview(productId, productName) {
-  localStorage.setItem("selectedProductId", productId);
-  localStorage.setItem("selectedProductName", decodeURIComponent(productName));
-  window.location.href = "/review/create";
+  const params = new URLSearchParams({
+    productId: productId,
+    productName: decodeURIComponent(productName),
+  });
+  window.location.href = `/review/create/?${params.toString()}`;
 }
 
 function logout() {
