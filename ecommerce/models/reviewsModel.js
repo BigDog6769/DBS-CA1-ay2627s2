@@ -29,7 +29,7 @@ module.exports.getReviewsByProduct = function getReviewsByProduct(productId) {
       m.username,
       r.rating,
       r.review_text,
-      r.last_updated
+      TO_CHAR(r.last_updated, 'YYYY-MM-DD') AS last_updated
     FROM public.review r
     JOIN public.member m ON m.id = r.member_id
     WHERE r.product_id = $1

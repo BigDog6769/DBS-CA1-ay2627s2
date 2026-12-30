@@ -6,6 +6,7 @@ const authRoutes = require("./routes/auth");
 const productRoutes = require("./routes/products");
 const reviewsRoutes = require("./routes/reviews");
 const commentRoutes = require("./routes/comments");
+const adminDashboardRoutes = require('./routes/adminDashboard');
 
 const app = express();
 
@@ -13,11 +14,13 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, "public")));
 
+
 // API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/product", productRoutes);
 app.use("/api/reviews", reviewsRoutes);
 app.use("/api/comment", commentRoutes);
+app.use('/api/admin/dashboard', adminDashboardRoutes);
 
 
 

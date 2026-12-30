@@ -192,7 +192,7 @@ function goToReview(productId, productName) {
     productId: productId,
     productName: decodeURIComponent(productName),
   });
-  window.location.href = `/review/create/?${params.toString()}`;
+  window.location.href = `/review/?${params.toString()}`;
 }
 
 function logout() {

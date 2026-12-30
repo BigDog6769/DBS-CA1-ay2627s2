@@ -10,7 +10,7 @@ function handleDbError(res, error) {
 
 // POST /comments
 module.exports.createComment = function (req, res) {
-    const memberId = res.locals.member_id; // or req.user.member_id
+    const memberId = req.user.id; // or req.user.member_id
     const { reviewId, commentText, parentCommentId } = req.body;
 
     const parsedParentId =
@@ -40,7 +40,7 @@ module.exports.getComments = function (req, res) {
 
 // DELETE /comments/:commentId
 module.exports.deleteComment = function (req, res) {
-    const memberId = res.locals.member_id; // or req.user.member_id
+    const memberId = req.user.id; // or req.user.member_id
     const commentId = parseInt(req.params.commentId, 10);
 
     return commentsModel
